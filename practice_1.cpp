@@ -2,7 +2,7 @@
 
 using namespace std;
 
-void outputSizeOfType()
+void outputSizeOfType() //функция, которая выводит значения в байтах, занимаемые разными типами данных 
 {
     cout << "Количество памяти выделяемое на различные типы данных:\n" \
         << "int = " << sizeof(int) << " байт\n" \
@@ -20,39 +20,46 @@ int main()
 {
     outputSizeOfType();
 
-	int intValue = 63;
-        union 
-        {
-            int floatTool;
-            float floatValue = -127.56;
-        };
-        union 
-        {
-            long long int doubleTool;
-            double doubleValue = 0.1111119;
-        };
+    int maxLenOfMask = 0; //параметр который определят из скольки частей будет состоять маска, одна часть 4 байта (int)
 
-        unsigned int order32 = 32;
-        unsigned int order64 = 64;
-        unsigned int mask;
-        unsigned long long int mask64;
+    cout << "Введите число типа int:   ";
+	int intValue; cin >> intValue;
+    maxLenOfMask = sizeof(intValue) > maxLenOfMask ?  sizeof(intValue) : maxLenOfMask
+ 
+    cout << "Введите число типа float:   ";
+    union 
+    {
+        float floatValue; 
+        unsigned int floatTool;
+        maxLenOfMask = sizeof(floatValue) > maxLenOfMask ?  sizeof(floatValue) : maxLenOfMask
+    };
+    cin >> floatValue;
+
+    cout << "Введите число типа double:   ";
+    union 
+    {
+        double doubleValue;
+        unsigned int doubleTool[sizeof(doubleValue)];
+        maxLenOfMask = sizeof(doubleValue) > maxLenOfMask ?  sizeof(doubleValue) : maxLenOfMask
+    };
+    cin >> doubleValue;
+
+    unsigned int order32 = 32; 
+    unsigned int mask[maxLenOfMask]; //создвние составной маски
 
     while (true)
     {
-        
-
         cout << "Целый тип данных. Двоичное представлние числа = " << intValue << "   ";
-        mask = 1; 
-        mask <<= (order32 - 1);
+        mask[0] = 1 << (order32 - 1); // для работы с int нужна только одна часть маски, поэтому первый элемент используется как чило
 	    for (int i = 1; i <= order32; i++)
 	    {
-		    putchar(intValue & mask ? '1' : '0'); 
-		    mask >>= 1;
+		    putchar(intValue & mask[0] ? '1' : '0'); 
+		    mask[0] >>= 1;
 		    if (i % 8 == 0)
 		    {
 			    cout << (' ');
 		    }
-		    if (i % order32 - 1 == 0)
+		    if (i % order32 == 1)
 		    {
 			    cout << (' ');
 		    }
@@ -60,17 +67,16 @@ int main()
         cout << '\n';
 
         cout << "Тип данных float. Двоичное представлние числа = " << floatValue << "   ";
-        mask = 1;
-        mask <<= (order32 - 1);
+        mask[0] = 1 << (order32 - 1); //анналогично int, mask[0] является обычной переменной 
         for (int i = 1; i <= order32; i++)
         {
-            putchar (floatTool & mask ? '1' : '0');
-            mask >>= 1;
+            putchar (floatTool & mask[0] ? '1' : '0');
+            mask[0] >>= 1;
             if (i == 9)
             {
                 cout << ' ';
             }
-            if (i % order32 -1 == 0)
+            if (i % order32 == 1)
             {
                 cout << ' ';
             }
@@ -78,19 +84,21 @@ int main()
         cout << '\n';
         
         cout << "Тип данных double. Двоичное представлние числа = " << doubleValue << "   ";
-        mask64 = 1;
-        mask64 <<= (order64 - 1);
-        for (int i = 1; i <= order64; i++)
+        for (int j = 1; j >=0; j--)
         {
-            putchar (doubleTool & mask64 ? '1' : '0');
-            mask64 >>= 1;
-            if (i == 12)
+            mask[0] = 1 << (order32 - 1); //для вывода работать с разными частамми маски не нужно, можно обойтись первым элементом
+            for (int i = 1; i <= order32; i++)
             {
-                cout << ' ';
-            }
-            if (i % order64 - 1 == 0)
-            {
-                cout << ' ';
+                putchar (doubleTool[j] & mask[0] ? '1' : '0');
+                mask[0] >>= 1;
+                if (i == 12 && j == 1)
+                {
+                    cout << ' ';
+                }
+                if (i % order32 == 1 && j == 1)
+                {
+                    cout << ' ';
+                }
             }
         }
         cout << '\n';
@@ -98,12 +106,12 @@ int main()
         cout << "Какую операцию хотите сделать? \n\
         1) Изменить бит в числе типа int\n\
         2) Изменить бит в числе типа float\n\
-        3) Изменить бит в числе типа double" << '\n';
+        3) Изменить бит в числе типа double\n";
         
         short choise; cin >> choise;
         int changeBit; 
         int changeValue;
-        int resolt;
+        int resolt; // Коствль. Результат побитовой операции обезательно надо куда-то сохранять. Переменная выполняет рольь буфера  
         switch (choise)
         {
             case 1:
@@ -117,20 +125,20 @@ int main()
                     continue;
                 }
                 
-                mask = 1; mask <<= (changeBit - 1);
-                resolt = intValue & mask;
-                if (resolt  == 0)
+                mask[0] = 1 << (changeBit - 1);
+                resolt = intValue & mask[0]; 
+                if (resolt  == 0) 
                 {
                     if (changeValue == 1)
                     {
-                        intValue |= mask;
+                        intValue |= mask[0];
                     }
                 }
                 else
                 {
                     if (changeValue == 0)
                     {
-                        intValue &= ~mask;
+                        intValue &= ~mask[0];
                     }
                 }
                 break;
@@ -145,20 +153,20 @@ int main()
                     continue;
                 }
 
-                mask = 1; mask <<= (changeBit - 1);
-                resolt = floatTool & mask;
+                mask[0] = 1 << (changeBit - 1);
+                resolt = floatTool & mask[0];
                 if (resolt  == 0)
                 {
                     if (changeValue == 1)
                     {
-                        floatTool |= mask;
+                        floatTool |= mask[0];
                     }
                 }
                 else
                 {
                     if (changeValue == 0)
                     {
-                        floatTool &= ~mask;
+                        floatTool &= ~mask[0];
                     }
                 }
                 break;
@@ -173,20 +181,30 @@ int main()
                     continue;
                 }
                 
-                mask64 = 1; mask64 <<= (changeBit - 1);
-                resolt = doubleTool & mask64;
+                int partOfMask; //интекс элементов маски, нужен для корректного изменения битов.
+                if (changeBit % 64 > order32 || changeBit % 64 == 0) //определяется часть числа double, которая записана в памяти на месте второй части маски.
+                {                                                     //проблема в том, что это работает только для 8 байтного типа, например для long double придётся переписывать логику
+                    partOfMask = 1;
+                    mask[partOfMask] = 1 << (changeBit - 32) - 1;
+                } 
+                else
+                {
+                    partOfMask = 0;
+                    mask[partOfMask] = 1 << changeBit - 1;
+                }
+                resolt = doubleTool[partOfMask] & mask[partOfMask];
                 if (resolt  == 0)
                 {
                     if (changeValue == 1)
                     {
-                        doubleTool |= mask64;
+                        doubleTool[partOfMask] |= mask[partOfMask];
                     }
                 }
                 else
                 {
                     if (changeValue == 0)
                     {
-                        doubleTool &= ~mask64;
+                        doubleTool[partOfMask] &= ~mask[partOfMask];
                     }
                 }
                 break;
