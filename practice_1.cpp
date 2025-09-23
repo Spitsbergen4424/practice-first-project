@@ -24,15 +24,15 @@ int main()
 
     cout << "Введите число типа int:   ";
 	int intValue; cin >> intValue;
-    maxLenOfMask = sizeof(intValue) > maxLenOfMask ?  sizeof(intValue) : maxLenOfMask
+    maxLenOfMask = sizeof(intValue) > maxLenOfMask ?  sizeof(intValue) : maxLenOfMask;
  
     cout << "Введите число типа float:   ";
     union 
     {
         float floatValue; 
         unsigned int floatTool;
-        maxLenOfMask = sizeof(floatValue) > maxLenOfMask ?  sizeof(floatValue) : maxLenOfMask
     };
+    maxLenOfMask = sizeof(floatValue) > maxLenOfMask ?  sizeof(floatValue) : maxLenOfMask;
     cin >> floatValue;
 
     cout << "Введите число типа double:   ";
@@ -40,8 +40,8 @@ int main()
     {
         double doubleValue;
         unsigned int doubleTool[sizeof(doubleValue)];
-        maxLenOfMask = sizeof(doubleValue) > maxLenOfMask ?  sizeof(doubleValue) : maxLenOfMask
     };
+    maxLenOfMask = sizeof(doubleValue) > maxLenOfMask ?  sizeof(doubleValue) : maxLenOfMask;
     cin >> doubleValue;
 
     unsigned int order32 = 32; 
