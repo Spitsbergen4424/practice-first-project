@@ -103,84 +103,49 @@ int main()
         }
         cout << '\n';
 
+        short choise; 
         cout << "Какую операцию хотите сделать? \n\
         1) Изменить бит в числе типа int\n\
         2) Изменить бит в числе типа float\n\
         3) Изменить бит в числе типа double\n";
+        cin >> choise;
         
-        short choise; cin >> choise;
         int changeBit; 
         int changeValue;
-        int resolt; // Коствль. Результат побитовой операции обезательно надо куда-то сохранять. Переменная выполняет рольь буфера  
+        cout << "Какой бит изменить?" << '\n';
+        cin >> changeBit; 
+        cout << "На какое значение?" << '\n';
+        cin >> changeValue;
+        if ((changeValue == 0) || (changeValue == 1))
+        {
+            cout << "Неверное значение\n"; 
+            continue;
+        }
         switch (choise)
         {
             case 1:
-                cout << "Какой бит изменить?" << '\n';
-                cin >> changeBit; 
-                cout << "На какое значение?" << '\n';
-                cin >> changeValue;
-                if(not((changeValue == 0) || (changeValue == 1)))
-                {
-                    cout << "Неверное значение\n"; 
-                    continue;
-                }
-                
                 mask[0] = 1 << (changeBit - 1);
-                resolt = intValue & mask[0]; 
-                if (resolt  == 0) 
+                if (changeValue == 1)
                 {
-                    if (changeValue == 1)
-                    {
-                        intValue |= mask[0];
-                    }
+                    intValue |= mask[0];
                 }
                 else
                 {
-                    if (changeValue == 0)
-                    {
-                        intValue &= ~mask[0];
-                    }
+                    intValue &= ~mask[0];
                 }
                 break;
             case 2:
-                cout << "Какой бит изменить?" << '\n';
-                cin >> changeBit;
-                cout << "На какое значение?" << '\n';
-                cin >> changeValue;
-                if(not((changeValue == 0) || (changeValue == 1)))
-                {
-                    cout << "Неверное значение\n"; 
-                    continue;
-                }
-
                 mask[0] = 1 << (changeBit - 1);
-                resolt = floatTool & mask[0];
-                if (resolt  == 0)
+                if (changeValue == 1)
                 {
-                    if (changeValue == 1)
-                    {
-                        floatTool |= mask[0];
-                    }
+                    floatTool |= mask[0];
                 }
                 else
                 {
-                    if (changeValue == 0)
-                    {
-                        floatTool &= ~mask[0];
-                    }
+                    floatTool &= ~mask[0];
                 }
                 break;
             case 3:
-                cout << "Какой бит изменить?" << '\n';
-                cin >> changeBit;
-                cout << "На какое значение?" << '\n';
-                cin >> changeValue;
-                if(not((changeValue == 0) || (changeValue == 1)))
-                {
-                    cout << "Неверное значение\n"; 
-                    continue;
-                }
-                
                 int partOfMask; //интекс элементов маски, нужен для корректного изменения битов.
                 if (changeBit % 64 > order32 || changeBit % 64 == 0) //определяется часть числа double, которая записана в памяти на месте второй части маски.
                 {                                                     //проблема в том, что это работает только для 8 байтного типа, например для long double придётся переписывать логику
@@ -192,26 +157,18 @@ int main()
                     partOfMask = 0;
                     mask[partOfMask] = 1 << changeBit - 1;
                 }
-                resolt = doubleTool[partOfMask] & mask[partOfMask];
-                if (resolt  == 0)
+
+                if (changeValue == 1)
                 {
-                    if (changeValue == 1)
-                    {
-                        doubleTool[partOfMask] |= mask[partOfMask];
-                    }
+                    doubleTool[partOfMask] |= mask[partOfMask];
                 }
                 else
                 {
-                    if (changeValue == 0)
-                    {
-                        doubleTool[partOfMask] &= ~mask[partOfMask];
-                    }
+                    doubleTool[partOfMask] &= ~mask[partOfMask];
                 }
                 break;
-
             default: "Такого выбора нету";
         }
     }
-
 	return 0;
 }
